@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Concurrent Training Plan (iOS)</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #131822;
+      --surface-2: #1a2130;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #eef2f7;
+      --muted: #9aa6b8;
+      --accent: #38bdf8;
+      --accent-2: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --radius: 14px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-text-size-adjust: 100%;
+      line-height: 1.45;
+    }
+
+    .app {
+      min-height: 100dvh;
+      padding-top: calc(var(--safe-top) + 10px);
+      padding-bottom: calc(var(--safe-bottom) + 112px);
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      padding: 6px 16px 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 3px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #06131c;
+      border-color: transparent;
+    }
+
+    .btn-danger {
+      border-color: rgba(248, 113, 113, 0.35);
+      color: #fecaca;
+      background: rgba(248, 113, 113, 0.14);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 0 16px 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+
+    .tab {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab.active {
+      background: var(--accent);
+      color: #06131c;
+      border-color: transparent;
+    }
+
+    .day-strip {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 14, 20, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      padding: 8px 12px;
+    }
+
+    .day-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 2px;
+      text-align: center;
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .day-pill .d-name {
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .day-pill .d-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .day-pill.done .d-dot {
+      background: var(--accent-2);
+    }
+
+    .day-pill.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--text);
+    }
+
+    .section {
+      padding: 14px 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+    }
+
+    .badge.green {
+      background: rgba(52, 211, 153, 0.15);
+      color: var(--accent-2);
+    }
+
+    .badge.warn {
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--warn);
+    }
+
+    .progress-bar {
+      height: 7px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 2px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+
+    .item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .item input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      min-width: 22px;
+      border-radius: 7px;
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      background: transparent;
+      margin-top: 1px;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .item input[type="checkbox"]:checked {
+      background: var(--accent-2);
+      border-color: var(--accent-2);
+    }
+
+    .item input[type="checkbox"]:checked::after {
+      content: "";
+      position: absolute;
+      left: 6px;
+      top: 2px;
+      width: 5px;
+      height: 11px;
+      border: solid #052016;
+      border-width: 0 2.4px 2.4px 0;
+      transform: rotate(42deg);
+    }
+
+    .item.checked .item-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .item-title {
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .item-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* RHR & Readiness Styles */
+    .rhr-form {
+      display: grid;
+      grid-template-columns: 1fr 82px 92px auto;
+      gap: 8px;
+      align-items: end;
+    }
+
+    @media (max-width: 440px) {
+      .rhr-form {
+        grid-template-columns: 1fr 1fr;
+      }
+      .rhr-form button {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .input, .select {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      color-scheme: dark;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 1.15rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
+
+    .stat-val.green { color: var(--accent-2); }
+    .stat-val.warn { color: var(--warn); }
+
+    .stat-lbl {
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .chart-wrap {
+      width: 100%;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 14px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    .range-pills {
+      display: flex;
+      gap: 4px;
+    }
+
+    .range-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .range-pill.active {
+      background: var(--accent);
+      color: #06131c;
+      border-color: transparent;
+    }
+
+    .rhr-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    .rhr-row:last-child { border-bottom: none; }
+
+    .rdy-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 8px;
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--accent-2);
+    }
+    .rdy-badge.mid {
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--warn);
+    }
+    .rdy-badge.low {
+      background: rgba(248, 113, 113, 0.16);
+      color: #fca5a5;
+    }
+
+    .scale-list {
+      margin: 6px 0 0;
+      padding-left: 0;
+      list-style: none;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .scale-list li {
+      padding: 5px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .scale-list li:last-child {
+      border-bottom: none;
+    }
+    .scale-list strong {
+      color: var(--text);
+    }
+
+    .del-btn {
+      background: transparent;
+      border: 1px solid rgba(248, 113, 113, 0.3);
+      color: #fca5a5;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    th, td {
+      padding: 9px 6px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.75rem;
+    }
+
+    .timer-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: rgba(19, 24, 34, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px calc(var(--safe-bottom) + 10px);
+    }
+
+    .timer-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .timer-readout {
+      font-variant-numeric: tabular-nums;
+      font-size: 1.25rem;
+      font-weight: 700;
+      min-width: 66px;
+    }
+
+    .timer-presets {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .preset {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .timer-bar.alert {
+      border-top-color: var(--accent-2);
+      background: rgba(16, 48, 39, 0.96);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      width: 100%;
+      max-width: 360px;
+    }
+
+    .modal h3 { margin: 0 0 8px; font-size: 1.05rem; }
+    .modal p { margin: 0 0 14px; font-size: 0.88rem; color: var(--muted); }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+    .storage-note { font-size: 0.73rem; color: var(--muted); padding: 0 16px 8px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>Concurrent Training Plan</h1>
+        <p class="subtitle">75–78 kg · Fasted · 1–2 Meals · Joint-Sparing</p>
+      </div>
+      <button class="btn btn-danger" id="openResetBtn" type="button">Reset Week</button>
+    </header>
+
+    <div class="nav-tabs" role="tablist">
+      <button class="tab active" data-view="workout" type="button">Workout</button>
+      <button class="tab" data-view="rhr" type="button">RHR &amp; Readiness</button>
+      <button class="tab" data-view="overview" type="button">Overview</button>
+      <button class="tab" data-view="fuel" type="button">Fuel &amp; Sauna</button>
+      <button class="tab" data-view="evidence" type="button">Evidence</button>
+    </div>
+
+    <div class="day-strip" id="dayStrip"></div>
+    <div class="storage-note" id="storageNote">Progress &amp; RHR/Readiness saved locally on device.</div>
+
+    <main class="section" id="mainView"></main>
+  </div>
+
+  <div class="timer-bar" id="timerBar">
+    <div class="timer-inner">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="timer-readout" id="timerReadout">02:30</span>
+        <button class="btn" id="timerToggleBtn" type="button">Start</button>
+        <button class="btn" id="timerResetBtn" type="button">Reset</button>
+      </div>
+      <div class="timer-presets">
+        <button class="preset" data-sec="60" type="button">60s</button>
+        <button class="preset" data-sec="90" type="button">90s</button>
+        <button class="preset" data-sec="150" type="button">2:30</button>
+        <button class="preset" data-sec="180" type="button">3:00</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="resetModal">
+    <div class="modal">
+      <h3>Reset weekly checkboxes?</h3>
+      <p>This clears all completed items for Sat–Fri. Your RHR &amp; Readiness history will NOT be deleted.</p>
+      <div class="modal-actions">
+        <button class="btn" id="cancelResetBtn" type="button">Cancel</button>
+        <button class="btn btn-danger" id="confirmResetBtn" type="button">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PLAN = [
+      {
+        id: "sat", short: "Sat", title: "Strength & Power A", focus: "Velocity + Vertical Focus",
+        sauna: "None (protect mTOR / strength signaling)", badge: "Strength", badgeClass: "",
+        items: [
+          { id: "sat-wu", title: "Warm-up (10 min)", meta: "Joint circles, scapular pull-ups, band pull-aparts, 2×5 pogo hops, hang clean primers" },
+          { id: "sat-hc", title: "Hang Cleans (VBT / Ballistic)", meta: "5 × 3 · Rest 2.5–3 min · Stop if bar speed drops" },
+          { id: "sat-cu", title: "Weighted Chin-Ups", meta: "4 × 4–5 · Rest 2.5 min · 1–2 RIR" },
+          { id: "sat-fs", title: "Medicine Ball Front Squats", meta: "4 × 5–6 · Rest 90s · Fast concentric" },
+          { id: "sat-iso", title: "Squat Isometrics (Spanish / Wall Sit)", meta: "3 × 30–45s @ 60–90° knee angle · Rest 90s" },
+          { id: "sat-hs", title: "Wall Handstand Holds", meta: "3 × 30–45s · Scapular elevation, ribs tucked" },
+          { id: "sat-acc", title: "Accessory / Prehab (2–3 rounds)", meta: "Side laterals 12–15, face pulls/ER 15, tibialis raises 15–20" }
+        ]
+      },
+      {
+        id: "sun", short: "Sun", title: "Cardio A — Zone 2 Base + Core", focus: "60 min Aerobic Base",
+        sauna: "20 min @ 85°C post-session", badge: "Cardio", badgeClass: "green",
+        items: [
+          { id: "sun-z2", title: "Zone 2 Run or Airbike", meta: "40–45 min · Nasal breathing / ~65–75% HRmax" },
+          { id: "sun-db", title: "Dead Bug (3 rounds)", meta: "8/side · Slow exhale, lumbar pinned" },
+          { id: "sun-sp", title: "Side / Copenhagen Plank (3 rounds)", meta: "30–40s/side · Adductor & lateral core" },
+          { id: "sun-hr", title: "Hanging Knee / Leg Raises (3 rounds)", meta: "8–10 reps · Controlled, no swing" },
+          { id: "sun-sauna", title: "Sauna Session", meta: "20 min @ 85°C post-cardio" }
+        ]
+      },
+      {
+        id: "mon", short: "Mon", title: "Strength & Power B", focus: "Skill + Rings + Unilateral",
+        sauna: "None", badge: "Strength", badgeClass: "",
+        items: [
+          { id: "mon-wu", title: "Warm-up (10 min)", meta: "Wrist prep, ring support holds, band dislocates, glute bridges" },
+          { id: "mon-mu", title: "Muscle-Ups (Strict / Explosive)", meta: "5 × 2–3 · Rest 3 min · Clean transition" },
+          { id: "mon-rd", title: "Ring Dips (Weighted / Strict)", meta: "4 × 5–6 · Rest 2.5 min" },
+          { id: "mon-su", title: "Single-Leg Step-Ups", meta: "3–4 × 5–6/leg · High box, controlled eccentric, fast drive" },
+          { id: "mon-pu", title: "Explosive Push-Ups", meta: "4 × 4–5 · Rest 90s · Clap or med-ball" },
+          { id: "mon-acc", title: "Accessory / Prehab (2–3 rounds)", meta: "Scapular push-ups 12, Y/T raises 12, straight & bent calf raises 15" }
+        ]
+      },
+      {
+        id: "tue", short: "Tue", title: "Cardio B — High-Intensity", focus: "45–55 min VO2 / Anaerobic",
+        sauna: "20 min @ 85°C post-session", badge: "HIIT", badgeClass: "warn",
+        items: [
+          { id: "tue-wu", title: "Warm-up (10 min)", meta: "Easy Airbike or jog + 2 short strides" },
+          { id: "tue-int", title: "Intervals (Alternate Weekly)", meta: "VO2: 4×4 min @ 90–95% HRmax / 3 min easy · OR Airbike: 6–8×30s hard / 2.5 min easy" },
+          { id: "tue-cd", title: "Cooldown", meta: "10 min easy walk/spin until HR < 110 bpm" },
+          { id: "tue-sauna", title: "Sauna Session", meta: "20 min @ 85°C post-cardio" }
+        ]
+      },
+      {
+        id: "wed", short: "Wed", title: "Strength & Power C", focus: "Hybrid Force + Isometric",
+        sauna: "None", badge: "Strength", badgeClass: "",
+        items: [
+          { id: "wed-wu", title: "Warm-up (10 min)", meta: "Dynamic prep + light hang clean & step-up ramp" },
+          { id: "wed-hc", title: "Hang Cleans (Crisp / Slightly Heavier)", meta: "4 × 2–3 · Rest 3 min" },
+          { id: "wed-cu", title: "Explosive / Chest-to-Bar Chin-Ups", meta: "4 × 4 · Rest 2 min" },
+          { id: "wed-dip", title: "Ring Dips or Weighted Push-Ups", meta: "3 × 5–6 · Rest 2 min · 3–4s eccentric" },
+          { id: "wed-su", title: "Step-Ups (Top Isometric)", meta: "3 × 5/leg · 2s pause at top" },
+          { id: "wed-core", title: "Handstand + Hollow Hold (3 rounds)", meta: "30s wall handstand + 30–40s hollow body hold" },
+          { id: "wed-acc", title: "Accessory / Prehab", meta: "Side laterals 3×12, wrist extensors 2×15, ankle eccentrics 2×10/side" }
+        ]
+      },
+      {
+        id: "thu", short: "Thu", title: "Cardio C — Long Aerobic", focus: "60–90 min Steady Endurance",
+        sauna: "20 min @ 85°C post-session", badge: "Cardio", badgeClass: "green",
+        items: [
+          { id: "thu-long", title: "Long Zone 2 Session", meta: "60–90 min run, incline hike, or Airbike · Keep genuinely low" },
+          { id: "thu-mob", title: "Mobility (Optional)", meta: "10 min hips, thoracic spine, ankles" },
+          { id: "thu-sauna", title: "Sauna Session", meta: "20 min @ 85°C post-cardio" }
+        ]
+      },
+      {
+        id: "fri", short: "Fri", title: "Active Recovery", focus: "Parasympathetic Reset",
+        sauna: "Optional 15–20 min", badge: "Recovery", badgeClass: "green",
+        items: [
+          { id: "fri-walk", title: "Easy Walk", meta: "45–60 min conversational pace" },
+          { id: "fri-mob", title: "Mobility & Breathwork / NSDR", meta: "Gentle joint flow + down-regulation" }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = "ios_training_plan_v2";
+    const RHR_STORAGE_KEY = "ios_training_plan_rhr_v1";
+    const memoryFallback = {};
+    let rhrMemoryFallback = [];
+
+    function loadState() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (_) {
+        document.getElementById("storageNote").textContent = "Viewer blocks storage: data stays active for this session.";
+        return memoryFallback;
+      }
+    }
+
+    function saveState(state) {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {
+        Object.assign(memoryFallback, state);
+      }
+    }
+
+    function loadRhr() {
+      try {
+        const raw = window.localStorage.getItem(RHR_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (_) {
+        return rhrMemoryFallback;
+      }
+    }
+
+    function saveRhr(list) {
+      list.sort((a, b) => a.date.localeCompare(b.date));
+      try {
+        window.localStorage.setItem(RHR_STORAGE_KEY, JSON.stringify(list));
+      } catch (_) {
+        rhrMemoryFallback = list;
+      }
+    }
+
+    function getTodayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    let state = loadState();
+    let rhrData = loadRhr();
+    let rhrRange = 30;
+    let activeDayIdx = 0;
+    let activeView = "workout";
+
+    function isDayComplete(day) {
+      return day.items.length > 0 && day.items.every((it) => !!state[it.id]);
+    }
+
+    function renderDayStrip() {
+      const strip = document.getElementById("dayStrip");
+      strip.innerHTML = PLAN.map((d, idx) => {
+        const active = idx === activeDayIdx && activeView === "workout" ? "active" : "";
+        const done = isDayComplete(d) ? "done" : "";
+        return `<button class="day-pill ${active} ${done}" data-day="${idx}" type="button">
+          <span class="d-name">${d.short}</span>
+          <span class="d-dot"></span>
+        </button>`;
+      }).join("");
+
+      strip.querySelectorAll(".day-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeDayIdx = Number(btn.dataset.day);
+          activeView = "workout";
+          syncTabs();
+          render();
+        });
+      });
+    }
+
+    function syncTabs() {
+      document.querySelectorAll(".tab").forEach((t) => {
+        t.classList.toggle("active", t.dataset.view === activeView);
+      });
+    }
+
+    function renderWorkout() {
+      const day = PLAN[activeDayIdx];
+      const doneCount = day.items.filter((i) => !!state[i.id]).length;
+      const pct = Math.round((doneCount / day.items.length) * 100);
+
+      const itemsHtml = day.items.map((it) => {
+        const checked = !!state[it.id];
+        return `<label class="item ${checked ? "checked" : ""}">
+          <input type="checkbox" data-id="${it.id}" ${checked ? "checked" : ""} />
+          <div>
+            <div class="item-title">${it.title}</div>
+            <div class="item-meta">${it.meta}</div>
+          </div>
+        </label>`;
+      }).join("");
+
+      return `
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <span class="badge ${day.badgeClass}">${day.badge}</span>
+              <h2 style="margin:6px 0 2px;font-size:1.1rem;">${day.short}: ${day.title}</h2>
+              <div class="subtitle">${day.focus} · Sauna: ${day.sauna}</div>
+            </div>
+            <div style="text-align:right;font-weight:700;font-size:0.9rem;">${doneCount}/${day.items.length}</div>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>
+        ${itemsHtml}
+      `;
+    }
+
+    function renderOverview() {
+      const rows = PLAN.map((d) => `
+        <tr>
+          <td><strong>${d.short}</strong></td>
+          <td>${d.title}</td>
+          <td>${d.sauna}</td>
+        </tr>
+      `).join("");
+      return `
+        <div class="card">
+          <h2 style="margin:0 0 8px;font-size:1.05rem;">Weekly Split (60–90 min)</h2>
+          <table>
+            <thead><tr><th>Day</th><th>Focus</th><th>Sauna</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderFuel() {
+      return `
+        <div class="card">
+          <h2 style="margin:0 0 8px;font-size:1.05rem;">Carbohydrates (~77 kg, Fasted)</h2>
+          <table>
+            <thead><tr><th>Day Type</th><th>g/kg</th><th>Target</th></tr></thead>
+            <tbody>
+              <tr><td>Recovery / Zone 2 (Fri, Sun)</td><td>3–4</td><td>230–310 g</td></tr>
+              <tr><td>Strength &amp; Power (Sat, Mon, Wed)</td><td>4–5</td><td>310–385 g</td></tr>
+              <tr><td>HIIT / Long Cardio (Tue, Thu)</td><td>5–6</td><td>385–460 g</td></tr>
+            </tbody>
+          </table>
+          <p class="subtitle" style="margin-top:10px;">Protein: 1.8–2.2 g/kg (~140–170 g/day). Prefer 2 meals on Tue/Thu to ease GI load.</p>
+        </div>
+        <div class="card">
+          <h2 style="margin:0 0 6px;font-size:1.05rem;">Sauna Placement</h2>
+          <p class="subtitle" style="margin:0;">20 min @ 85°C after Cardio days (Sun/Tue/Thu) for plasma volume &amp; HSP adaptation; avoid stacking heavy heat immediately after Strength days.</p>
+        </div>
+      `;
+    }
+
+    function avg(arr) {
+      if (!arr.length) return "—";
+      return (arr.reduce((s, x) => s + x.bpm, 0) / arr.length).toFixed(1);
+    }
+
+    function avgReadiness(arr) {
+      const valid = arr.filter((x) => typeof x.readiness === "number" && x.readiness >= 1 && x.readiness <= 5);
+      if (!valid.length) return "—";
+      return (valid.reduce((s, x) => s + x.readiness, 0) / valid.length).toFixed(1);
+    }
+
+    function buildRhrChartSvg(points) {
+      if (points.length === 0) {
+        return `<p class="subtitle" style="text-align:center;padding:24px 0;">Log your first RHR above to generate the chart.</p>`;
+      }
+      const W = 600, H = 210;
+      const padL = 36, padR = 16, padT = 18, padB = 30;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const bpms = points.map((p) => p.bpm);
+      let minY = Math.min(...bpms);
+      let maxY = Math.max(...bpms);
+      if (minY === maxY) { minY -= 2; maxY += 2; }
+      else {
+        const buf = Math.max(1, Math.round((maxY - minY) * 0.2));
+        minY -= buf;
+        maxY += buf;
+      }
+
+      const xOf = (i) => points.length === 1 ? padL + plotW / 2 : padL + (i / (points.length - 1)) * plotW;
+      const yOf = (val) => padT + (1 - (val - minY) / (maxY - minY)) * plotH;
+
+      const ySteps = 4;
+      let gridHtml = "";
+      for (let i = 0; i <= ySteps; i++) {
+        const val = minY + ((maxY - minY) * i) / ySteps;
+        const y = yOf(val);
+        gridHtml += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(255,255,255,0.08)" stroke-width="1" />`;
+        gridHtml += `<text x="${padL - 6}" y="${y + 4}" fill="#9aa6b8" font-size="10" text-anchor="end">${Math.round(val)}</text>`;
+      }
+
+      const linePath = points.map((p, i) => `${i === 0 ? "M" : "L"} ${xOf(i).toFixed(1)} ${yOf(p.bpm).toFixed(1)}`).join(" ");
+
+      const maPath = points.map((_, i) => {
+        const start = Math.max(0, i - 6);
+        const slice = points.slice(start, i + 1);
+        const m = slice.reduce((s, x) => s + x.bpm, 0) / slice.length;
+        return `${i === 0 ? "M" : "L"} ${xOf(i).toFixed(1)} ${yOf(m).toFixed(1)}`;
+      }).join(" ");
+
+      const dotsHtml = points.map((p, i) => `
+        <circle cx="${xOf(i).toFixed(1)}" cy="${yOf(p.bpm).toFixed(1)}" r="3.5" fill="#38bdf8" stroke="#0b0e14" stroke-width="1.5">
+          <title>${p.date}: ${p.bpm} bpm${p.readiness ? " · Readiness " + p.readiness + "/5" : ""}</title>
+        </circle>
+      `).join("");
+
+      const labelIndices = points.length === 1 ? [0] : points.length === 2 ? [0, 1] : [0, Math.floor((points.length - 1) / 2), points.length - 1];
+      const xLabels = labelIndices.map((idx) => {
+        const shortDate = points[idx].date.slice(5);
+        return `<text x="${xOf(idx).toFixed(1)}" y="${H - 8}" fill="#9aa6b8" font-size="10" text-anchor="middle">${shortDate}</text>`;
+      }).join("");
+
+      return `
+        <div class="chart-wrap">
+          <svg viewBox="0 0 ${W} ${H}" width="100%" height="auto" style="display:block;">
+            ${gridHtml}
+            ${points.length > 1 ? `<path d="${maPath}" fill="none" stroke="#34d399" stroke-width="2" stroke-dasharray="4 3" opacity="0.9" />` : ""}
+            ${points.length > 1 ? `<path d="${linePath}" fill="none" stroke="#38bdf8" stroke-width="2.2" />` : ""}
+            ${dotsHtml}
+            ${xLabels}
+          </svg>
+        </div>
+        <div class="chart-legend">
+          <span><span class="legend-dot" style="background:#38bdf8;"></span>Daily RHR (bpm)</span>
+          <span><span class="legend-dot" style="background:#34d399;"></span>7-Day Moving Avg</span>
+        </div>
+      `;
+    }
+
+    function renderRhr() {
+      const sorted = [...rhrData].sort((a, b) => a.date.localeCompare(b.date));
+      const latest = sorted.length ? `${sorted[sorted.length - 1].bpm}` : "—";
+      const avg7 = avg(sorted.slice(-7));
+      const avg30 = avg(sorted.slice(-30));
+      const avgRdy7 = avgReadiness(sorted.slice(-7));
+      const chartPoints = rhrRange === 0 ? sorted : sorted.slice(-rhrRange);
+
+      const historyRows = [...sorted].reverse().slice(0, 30).map((entry) => {
+        let rdyHtml = "";
+        if (typeof entry.readiness === "number") {
+          const cls = entry.readiness <= 2 ? "low" : entry.readiness === 3 ? "mid" : "";
+          rdyHtml = `<span class="rdy-badge ${cls}">${entry.readiness}/5</span>`;
+        }
+        return `
+          <div class="rhr-row">
+            <div>
+              <strong>${entry.date}</strong>
+              <span style="color:var(--accent);font-weight:700;margin-left:10px;">${entry.bpm} bpm</span>
+              ${rdyHtml}
+            </div>
+            <button class="del-btn" data-date="${entry.date}" type="button">Delete</button>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="card">
+          <h2 style="margin:0 0 10px;font-size:1.05rem;">Log Resting Heart Rate &amp; Readiness</h2>
+          <form class="rhr-form" id="rhrForm">
+            <div>
+              <label class="field-label" for="rhrDate">Date</label>
+              <input class="input" type="date" id="rhrDate" value="${getTodayISO()}" required />
+            </div>
+            <div>
+              <label class="field-label" for="rhrBpm">BPM</label>
+              <input class="input" type="number" id="rhrBpm" min="25" max="140" step="1" placeholder="42" required />
+            </div>
+            <div>
+              <label class="field-label" for="rhrReadiness">Ready (1–5)</label>
+              <select class="select" id="rhrReadiness">
+                <option value="5">5 – Peak</option>
+                <option value="4" selected>4 – Solid</option>
+                <option value="3">3 – Flat</option>
+                <option value="2">2 – Low</option>
+                <option value="1">1 – Rest</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" type="submit">Save</button>
+          </form>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-val">${latest}</div>
+            <div class="stat-lbl">Latest (bpm)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val green">${avg7}</div>
+            <div class="stat-lbl">7D RHR Avg</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">${avg30}</div>
+            <div class="stat-lbl">30D RHR Avg</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val warn">${avgRdy7}</div>
+            <div class="stat-lbl">7D Ready</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 style="margin:0;font-size:1rem;">Trend Graph</h2>
+            <div class="range-pills">
+              <button class="range-pill ${rhrRange === 14 ? "active" : ""}" data-range="14" type="button">14D</button>
+              <button class="range-pill ${rhrRange === 30 ? "active" : ""}" data-range="30" type="button">30D</button>
+              <button class="range-pill ${rhrRange === 0 ? "active" : ""}" data-range="0" type="button">ALL</button>
+            </div>
+          </div>
+          ${buildRhrChartSvg(chartPoints)}
+        </div>
+
+        <div class="card">
+          <h2 style="margin:0 0 4px;font-size:1rem;">Practical 1–5 Scale to Use</h2>
+          <p class="subtitle" style="margin:0 0 6px;">Keep it anchored so you don't drift over time:</p>
+          <ul class="scale-list">
+            <li><strong>5:</strong> Crisp sleep, zero stiffness, high drive — green light to push velocity/volume.</li>
+            <li><strong>4:</strong> Normal/solid — run the session as written.</li>
+            <li><strong>3:</strong> Slightly flat or mild fatigue — run the session, watch velocity loss closely, don't force PRs.</li>
+            <li><strong>2:</strong> Poor sleep or sluggish — trim volume by ~20–30% or swap HIIT for Zone 2.</li>
+            <li><strong>1:</strong> Depleted / sick — recovery walk, mobility, or full rest.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h2 style="margin:0 0 6px;font-size:1rem;">Recent History</h2>
+          ${sorted.length ? historyRows : `<p class="subtitle" style="margin:0;">No entries yet.</p>`}
+        </div>
+      `;
+    }
+
+    function renderEvidence() {
+      return `
+        <div class="card">
+          <h2 style="margin:0 0 8px;font-size:1.05rem;">Key Evidence Notes</h2>
+          <p class="subtitle"><strong>Concurrent Training:</strong> Coffey &amp; Hawley (2017), <em>J Physiol</em> — separating endurance and strength lowers acute interference.</p>
+          <p class="subtitle"><strong>Tendon Isometrics:</strong> Rio et al. (2015), <em>Br J Sports Med</em> — acute analgesia; pair with progressive loading.</p>
+          <p class="subtitle"><strong>VO2 Intervals:</strong> Helgerud et al. (2007), <em>Med Sci Sports Exerc</em> — 4×4 min protocol.</p>
+          <p class="subtitle"><strong>Post-Exercise Sauna:</strong> Scoon et al. (2007), <em>J Sci Med Sport</em> — plasma volume expansion.</p>
+          <p class="subtitle"><strong>Carb Scaling:</strong> Burke et al. (2011), <em>J Sports Sci</em> — 3–7 g/kg/day by demand.</p>
+        </div>
+      `;
+    }
+
+    function render() {
+      renderDayStrip();
+      const main = document.getElementById("mainView");
+      if (activeView === "workout") main.innerHTML = renderWorkout();
+      else if (activeView === "overview") main.innerHTML = renderOverview();
+      else if (activeView === "fuel") main.innerHTML = renderFuel();
+      else if (activeView === "rhr") main.innerHTML = renderRhr();
+      else main.innerHTML = renderEvidence();
+
+      main.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+        cb.addEventListener("change", () => {
+          state[cb.dataset.id] = cb.checked;
+          saveState(state);
+          render();
+        });
+      });
+
+      const rhrForm = document.getElementById("rhrForm");
+      if (rhrForm) {
+        rhrForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const date = document.getElementById("rhrDate").value;
+          const bpm = Number(document.getElementById("rhrBpm").value);
+          const readiness = Number(document.getElementById("rhrReadiness").value);
+          if (!date || !bpm) return;
+          const idx = rhrData.findIndex((x) => x.date === date);
+          if (idx >= 0) {
+            rhrData[idx].bpm = bpm;
+            rhrData[idx].readiness = readiness;
+          } else {
+            rhrData.push({ date, bpm, readiness });
+          }
+          saveRhr(rhrData);
+          render();
+        });
+      }
+
+      main.querySelectorAll(".range-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          rhrRange = Number(pill.dataset.range);
+          render();
+        });
+      });
+
+      main.querySelectorAll(".del-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          rhrData = rhrData.filter((x) => x.date !== btn.dataset.date);
+          saveRhr(rhrData);
+          render();
+        });
+      });
+    }
+
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        activeView = tab.dataset.view;
+        syncTabs();
+        render();
+      });
+    });
+
+    const modal = document.getElementById("resetModal");
+    document.getElementById("openResetBtn").addEventListener("click", () => modal.classList.add("open"));
+    document.getElementById("cancelResetBtn").addEventListener("click", () => modal.classList.remove("open"));
+    document.getElementById("confirmResetBtn").addEventListener("click", () => {
+      state = {};
+      saveState(state);
+      modal.classList.remove("open");
+      render();
+    });
+
+    // Rest Timer
+    let remaining = 150;
+    let timerId = null;
+    const readout = document.getElementById("timerReadout");
+    const toggleBtn = document.getElementById("timerToggleBtn");
+    const timerBar = document.getElementById("timerBar");
+
+    function fmt(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function beep() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new Ctx();
+        const osc = ctx.createOscillator();
+        osc.type = "sine";
+        osc.frequency.value = 880;
+        osc.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, 260);
+      } catch (_) {}
+      if (navigator.vibrate) {
+        try { navigator.vibrate([160, 90, 160]); } catch (_) {}
+      }
+    }
+
+    function updateTimerUI() {
+      readout.textContent = fmt(remaining);
+      toggleBtn.textContent = timerId ? "Pause" : "Start";
+    }
+
+    toggleBtn.addEventListener("click", () => {
+      timerBar.classList.remove("alert");
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      } else {
+        if (remaining <= 0) remaining = 150;
+        timerId = setInterval(() => {
+          remaining -= 1;
+          if (remaining <= 0) {
+            remaining = 0;
+            clearInterval(timerId);
+            timerId = null;
+            timerBar.classList.add("alert");
+            beep();
+          }
+          updateTimerUI();
+        }, 1000);
+      }
+      updateTimerUI();
+    });
+
+    document.getElementById("timerResetBtn").addEventListener("click", () => {
+      clearInterval(timerId);
+      timerId = null;
+      timerBar.classList.remove("alert");
+      remaining = 150;
+      updateTimerUI();
+    });
+
+    document.querySelectorAll(".preset").forEach((p) => {
+      p.addEventListener("click", () => {
+        clearInterval(timerId);
+        timerId = null;
+        timerBar.classList.remove("alert");
+        remaining = Number(p.dataset.sec);
+        updateTimerUI();
+      });
+    });
+
+    updateTimerUI();
+    render();
+  </script>
+</body>
+</html>
